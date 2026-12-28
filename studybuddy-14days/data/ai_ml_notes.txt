@@ -1,0 +1,11 @@
+Artificial Intelligence and Machine Learning
+
+Artificial Intelligence (AI) is a field of computer science focused on creating systems that perform tasks requiring human-like intelligence.
+
+Machine Learning (ML) is a subset of AI. It enables computers to learn patterns from data and make predictions without being explicitly programmed for every task.
+
+Deep Learning (DL) is a subset of Machine Learning. It uses neural networks with multiple layers to learn complex patterns.
+
+Common machine learning types include supervised learning, unsupervised learning, and reinforcement learning.
+
+Python libraries used in AI and ML include NumPy, Pandas, Scikit-learn, TensorFlow, and PyTorch.

@@ -4,7 +4,12 @@ import streamlit as st
 from langchain_core.messages import HumanMessage, AIMessage
 
 from studybuddy.chat import chat
-from studybuddy.chains import study_chain, make_flashcards
+from studybuddy.chains import (
+    study_chain,
+    make_flashcards,
+    summarise_chain
+)
+from studybuddy.loaders import load_all
 
 
 # --------------------------------
@@ -34,6 +39,9 @@ if "explanation" not in st.session_state:
 if "flashcards" not in st.session_state:
     st.session_state.flashcards = None
 
+if "summary" not in st.session_state:
+    st.session_state.summary = None
+
 
 # --------------------------------
 # SIDEBAR
@@ -46,6 +54,7 @@ topic = st.sidebar.text_input(
     placeholder="Example: Python loops"
 )
 
+# Explain topic
 if st.sidebar.button("Explain", use_container_width=True):
     if topic.strip():
         with st.spinner("Preparing your explanation..."):
@@ -56,12 +65,40 @@ if st.sidebar.button("Explain", use_container_width=True):
     else:
         st.sidebar.warning("Please enter a topic.")
 
+
+# Generate flashcards
 if st.sidebar.button("Flashcards", use_container_width=True):
     if topic.strip():
         with st.spinner("Creating flashcards..."):
             st.session_state.flashcards = make_flashcards(topic)
     else:
         st.sidebar.warning("Please enter a topic.")
+
+
+# Summarise documents
+if st.sidebar.button("Summarise My Notes", use_container_width=True):
+    try:
+        with st.spinner("Loading and summarising your notes..."):
+
+            documents = load_all("data")
+
+            if documents:
+                combined_text = "\n\n".join(
+                    doc.page_content
+                    for doc in documents
+                )
+
+                st.session_state.summary = summarise_chain(
+                    combined_text
+                )
+            else:
+                st.session_state.summary = None
+                st.sidebar.warning(
+                    "No PDF or TXT documents found in the data folder."
+                )
+
+    except Exception as e:
+        st.error(f"Summarisation failed: {e}")
 
 
 # --------------------------------
@@ -89,12 +126,22 @@ if st.session_state.flashcards:
 
 
 # --------------------------------
+# DOCUMENT SUMMARY OUTPUT
+# --------------------------------
+
+if st.session_state.summary:
+    st.subheader("📄 Your Notes Summary")
+    st.write(st.session_state.summary)
+
+
+# --------------------------------
 # CHAT HISTORY DISPLAY
 # --------------------------------
 
 st.subheader("💬 Chat with StudyBuddy")
 
 for message in st.session_state.history:
+
     if isinstance(message, HumanMessage):
         with st.chat_message("user"):
             st.write(message.content)
@@ -114,6 +161,7 @@ if prompt := st.chat_input("Ask me anything you are studying"):
         st.write(prompt)
 
     with st.spinner("StudyBuddy is thinking..."):
+
         reply, updated_history = chat(
             st.session_state.history,
             prompt

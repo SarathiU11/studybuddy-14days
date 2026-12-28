@@ -1,0 +1,14 @@
+Introduction to Python
+
+Python is a high-level, interpreted programming language.
+It is widely used in web development, automation, data science, and artificial intelligence.
+
+Variables store data values.
+Lists store multiple items in a single variable.
+Dictionaries store data in key-value pairs.
+
+Loops are used to repeat instructions.
+Functions help organize reusable blocks of code.
+Classes and objects are the foundation of object-oriented programming.
+
+Python is popular because its syntax is readable and beginner-friendly.

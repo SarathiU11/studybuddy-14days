@@ -96,3 +96,22 @@ def make_quiz(topic: str) -> QuizSet:
     )
 
     return result
+
+
+
+# --------------------------------
+# DAY 8: DOCUMENT SUMMARIZATION
+# --------------------------------
+
+def summarise_chain(text: str) -> str:
+
+    summarise_prompt = ChatPromptTemplate.from_template(
+        "Summarise the following document for a beginner "
+        "using 5 clear bullet points.\n\n"
+        "Document:\n{text}"
+    )
+
+    chain = summarise_prompt | llm | parser
+
+    return chain.invoke({"text": text})
+
