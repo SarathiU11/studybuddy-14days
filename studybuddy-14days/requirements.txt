@@ -82,3 +82,7 @@ websockets==17.4
 xxhash==4.1.0
 yarl==1.25.1
 zstandard==0.26.0
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+scikit-learn
