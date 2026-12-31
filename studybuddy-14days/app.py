@@ -10,6 +10,7 @@ from studybuddy.chains import (
     summarise_chain
 )
 from studybuddy.loaders import load_all
+from studybuddy.rag import ask_notes
 
 
 # --------------------------------
@@ -23,7 +24,7 @@ st.set_page_config(
 )
 
 st.title("📚 StudyBuddy AI")
-st.caption("Your personal AI learning assistant")
+st.caption("Your personal AI learning assistant | Version 0.2")
 
 
 # --------------------------------
@@ -42,6 +43,12 @@ if "flashcards" not in st.session_state:
 if "summary" not in st.session_state:
     st.session_state.summary = None
 
+if "rag_answer" not in st.session_state:
+    st.session_state.rag_answer = None
+
+if "rag_sources" not in st.session_state:
+    st.session_state.rag_sources = []
+
 
 # --------------------------------
 # SIDEBAR
@@ -53,6 +60,7 @@ topic = st.sidebar.text_input(
     "Enter a topic",
     placeholder="Example: Python loops"
 )
+
 
 # Explain topic
 if st.sidebar.button("Explain", use_container_width=True):
@@ -102,6 +110,38 @@ if st.sidebar.button("Summarise My Notes", use_container_width=True):
 
 
 # --------------------------------
+# ASK MY NOTES - RAG
+# --------------------------------
+
+st.sidebar.divider()
+st.sidebar.subheader("📚 Ask My Notes")
+
+rag_question = st.sidebar.text_input(
+    "Ask a question from your documents",
+    key="rag_question",
+    placeholder="What is machine learning?"
+)
+
+if st.sidebar.button("Search My Notes", use_container_width=True):
+
+    if rag_question.strip():
+
+        try:
+            with st.spinner("Searching your notes and generating an answer..."):
+
+                answer, sources = ask_notes(rag_question)
+
+                st.session_state.rag_answer = answer
+                st.session_state.rag_sources = sources
+
+        except Exception as e:
+            st.error(f"RAG search failed: {e}")
+
+    else:
+        st.sidebar.warning("Please enter a question.")
+
+
+# --------------------------------
 # EXPLANATION OUTPUT
 # --------------------------------
 
@@ -132,6 +172,26 @@ if st.session_state.flashcards:
 if st.session_state.summary:
     st.subheader("📄 Your Notes Summary")
     st.write(st.session_state.summary)
+
+
+# --------------------------------
+# RAG ANSWER OUTPUT
+# --------------------------------
+
+if st.session_state.rag_answer:
+    st.subheader("🔎 Answer From Your Notes")
+
+    st.write(st.session_state.rag_answer)
+
+    with st.expander("📂 View retrieved sources"):
+        if st.session_state.rag_sources:
+            for source in st.session_state.rag_sources:
+                st.write(
+                    f"**File:** {source['file']}  \n"
+                    f"**Page:** {source['page']}"
+                )
+        else:
+            st.write("No source documents retrieved.")
 
 
 # --------------------------------
